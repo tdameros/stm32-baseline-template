@@ -1,0 +1,11 @@
+# Build output (per board, per config)
+boards/*/build/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+
+# STM32CubeIDE / CubeMX housekeeping (regenerated, not source of truth)
+boards/*/Debug/
+boards/*/Release/
