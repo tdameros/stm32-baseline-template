@@ -1,0 +1,17 @@
+Vendored from https://github.com/MaJerle/lwprintf
+Tag:    v1.1.0
+Commit: cec2fa5d568b1936dde9d94b44f0ac440f1585df
+License: MIT (see LICENSE)
+
+Vendored: include/lwprintf/lwprintf.h, include/lwprintf/lwprintf_opt.h,
+include/system/lwprintf_sys.h, src/lwprintf.c.
+
+lwprintf_opt.h #include's "lwprintf_opts.h" (unqualified) to pull in the
+project's configuration -- that file lives at inc/lwprintf_opts.h (not
+here), so it stays outside this vendored tree and survives a version
+bump untouched. include/lwprintf/lwprintf_opts_template.h is kept only
+as upstream's reference copy of every option; it is not built.
+
+To update: re-download the four files above from a newer tag, replace
+in place, bump the tag/commit above. Re-diff lwprintf_opts_template.h
+against inc/lwprintf_opts.h for any new/renamed options.

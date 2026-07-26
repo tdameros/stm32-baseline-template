@@ -1,93 +1,42 @@
 # stm32-baseline-template
 
-Template STM32 pour projets à forte contrainte (spatial) : low power, faible
-empreinte flash/RAM. Bare-metal, CMake + arm-none-eabi-gcc.
+STM32 template for constrained projects: low power, small
+flash/RAM footprint. Bare-metal, CMake + arm-none-eabi-gcc.
 
-## Principe
+## Structure
 
-- **CubeMX reste la source de vérité.** Chaque board sous `boards/<nom>/`
-  est exactement ce que génère STM32CubeMX/CubeIDE (Inc/, Src/, Drivers/,
-  startup, linker, CMakeLists.txt, .ioc). On ne touche jamais à ces fichiers
-  en dehors des marqueurs `USER CODE BEGIN/END`, pour que la régénération
-  reste sans risque.
-- **Le code applicatif est partagé et portable**, hors de tout dossier
-  CubeMX : `src/app`, `src/power`, `inc/bsp.h`. Il ne dépend d'aucun header
-  vendor (HAL/CMSIS) — seulement de `bsp.h`.
-- **Chaque board implémente `bsp.h`** dans un fichier hand-written à côté du
-  code généré (ex: `boards/nucleo_f401re/bsp_nucleo_f401re.c`), jamais dans
-  `Inc/`/`Src/` pour ne pas entrer en collision avec une régénération.
-
-```
-inc/bsp.h              interface générique implémentée par chaque board
-src/app/                logique applicative portable (app_init/app_run)
-src/power/               politique low-power portable
-boards/<nom>/            un board = un export CubeMX intact
-  Inc/, Src/, Drivers/    généré par CubeMX, ne pas éditer hors USER CODE
-  startup_*.s, *.ld       généré par CubeMX
-  CMakeLists.txt          généré par CubeMX ; sections "Add user..." pointent
-                          vers src/app, src/power, inc/ et le bsp adapter
-  bsp_<nom>.c/.h          hand-written, implémente inc/bsp.h pour ce board
-```
-
-## Ajouter un nouveau board
-
-1. Dans STM32CubeMX, configurer le MCU/la carte cible, générer un projet
-   CMake, copier tout le contenu généré dans `boards/<nom>/`.
-2. Créer `boards/<nom>/bsp_<nom>.c/.h` qui implémente les fonctions de
-   `inc/bsp.h` (`bsp_enter_low_power`, `bsp_get_tick_ms`, ...) avec la HAL de
-   ce board.
-3. Dans `boards/<nom>/CMakeLists.txt`, section *Add sources to executable* /
-   *Add include paths* (déjà prévues par CubeMX pour l'usage), ajouter :
-   ```cmake
-   target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-       bsp_<nom>.c
-       ${CMAKE_CURRENT_SOURCE_DIR}/../../src/app/app.c
-       ${CMAKE_CURRENT_SOURCE_DIR}/../../src/power/low_power.c
-   )
-   target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-       ${CMAKE_CURRENT_SOURCE_DIR}/../../inc
-       ${CMAKE_CURRENT_SOURCE_DIR}/../../src/app
-       ${CMAKE_CURRENT_SOURCE_DIR}/../../src/power
-   )
-   ```
-4. Dans `boards/<nom>/Src/main.c`, uniquement dans les marqueurs USER CODE :
-   - `USER CODE BEGIN Includes` : `#include "app.h"`
-   - `USER CODE BEGIN 2` : `app_init();`
-   - `USER CODE BEGIN WHILE` : `app_run();` (avant le `USER CODE END WHILE`)
-
-Ces quatre marqueurs sont préservés par CubeMX à chaque régénération : le
-branchement app/bsp survit à un re-génère.
+- `boards/<name>/` — one board = one untouched STM32CubeMX export. Never
+  edit these files outside `USER CODE BEGIN/END` markers, so regenerating
+  from CubeMX stays safe.
+- `boards/<name>/bsp_<name>.c/.h` — hand-written adapter implementing
+  `inc/bsp.h` for that board.
+- `src/` — portable application code (`app`, `power`, `uart`, `log`). No
+  vendor HAL dependency, only `bsp.h`.
+- `lib/` — vendored third-party libraries (lwrb, lwprintf), pinned versions.
 
 ## Build
 
 ```sh
 make build                              # BOARD=nucleo_f401re CONFIG=Debug
 make BOARD=nucleo_f401re CONFIG=Release build
-make size                               # empreinte flash/RAM (arm-none-eabi-size)
-make flash                              # objcopy + st-flash (STM32F401xx_FLASH.ld @ 0x08000000)
+make size
+make flash
 make clean
 ```
 
-Le Makefile ne fait qu'appeler `cmake --preset <CONFIG>` dans
-`boards/$(BOARD)/` — les presets/toolchain restent ceux générés par CubeIDE,
-inchangés.
+## Adding a board
 
-## Low power : où on en est
+1. Generate the board in STM32CubeMX/CubeIDE, copy the output into
+   `boards/<name>/`.
+2. Write `boards/<name>/bsp_<name>.c/.h` implementing `inc/bsp.h`.
+3. Add the sources/includes from `src/` and `lib/` in that board's
+   `CMakeLists.txt` (see `boards/nucleo_f401re/CMakeLists.txt` for reference).
+4. In `main.c`'s USER CODE markers, call `app_init()` (once) and `app_run()`
+   (in the main loop).
 
-`bsp_enter_low_power()` (implémenté dans chaque board) fait aujourd'hui un
-simple `__WFI()` — **Sleep mode** : le cœur est gelé, SysTick et les
-périphériques continuent de tourner, réveil immédiat au prochain tick (1 ms)
-ou IRQ. Ça marche out-of-the-box, sans aucune config CubeMX supplémentaire.
+## Notes
 
-Pour aller plus loin (Stop mode via `HAL_PWR_EnterSTOPMode`, Standby), il
-faut configurer une source de réveil dans CubeMX (RTC wakeup timer, LPTIM,
-EXTI) — spécifique à chaque projet/board, donc volontairement pas encore
-implémenté ici. Sans source de réveil configurée, un appel Stop mode ne se
-réveille jamais.
-
-## Empreinte actuelle (nucleo_f401re, Debug, -O0)
-
-```
-RAM:   1584 B / 96 KB   (1.6%)
-FLASH: 4912 B / 512 KB  (0.9%)
-```
+- Logging: `log_printf()` is non-blocking, backed by a ring-buffer UART
+  driver (`src/uart`) and lwprintf. See the headers for details.
+- Low power: `bsp_enter_low_power()` currently does Sleep mode only
+  (`__WFI()`). Deeper modes (Stop/Standby) need a per-project wake source.

@@ -30,14 +30,36 @@ void bsp_enter_low_power(void);
 uint32_t bsp_get_tick_ms(void);
 
 /**
- * @brief Blocking debug print on whatever the board uses as a debug UART.
+ * @brief Start a non-blocking transmission on the board's debug UART.
  *
- * Boards without a debug UART configured must still provide a (no-op)
- * implementation so the app layer stays portable.
+ * Returns immediately; the board must call
+ * uart_nonblocking_on_transmit_complete() (see src/uart/uart_nonblocking.h)
+ * once the transfer finishes, from whichever context signals completion (IT
+ * transmit-complete callback, DMA transmit-complete callback, ...).
  *
- * @param msg Null-terminated string, not retained after the call returns.
+ * Never called again for a new chunk until that notification fires, so the
+ * implementation does not need to queue or reject overlapping calls.
+ *
+ * @param data Buffer to transmit. Must stay valid until the completion
+ *             notification fires (it is a live view into the caller's ring
+ *             buffer, not copied).
+ * @param len  Number of bytes to transmit, > 0.
  */
-void bsp_debug_print(const char *msg);
+void bsp_uart_transmit_nonblocking(const uint8_t *data, uint16_t len);
+
+/**
+ * @brief Arm reception of the next byte on the board's debug UART.
+ *
+ * Called once by uart_nonblocking_init() to start listening. Boards without
+ * receive wired up (no receive pin/IRQ configured) must still provide a
+ * (no-op) implementation so the app layer stays portable.
+ *
+ * The board must call uart_nonblocking_on_receive_byte() (see
+ * src/uart/uart_nonblocking.h) for each byte received, and is responsible
+ * for re-arming its own reception after each byte (this call only kicks off
+ * the first one).
+ */
+void bsp_uart_receive_start(void);
 
 #ifdef __cplusplus
 }

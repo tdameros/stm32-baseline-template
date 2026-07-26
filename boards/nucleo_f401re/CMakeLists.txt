@@ -48,6 +48,10 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     bsp_nucleo_f401re.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/app/app.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/power/low_power.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../src/uart/uart_nonblocking.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../src/log/log.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwrb/src/lwrb.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwprintf/src/lwprintf.c
 )
 
 # Add include paths
@@ -56,6 +60,10 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../../inc
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/app
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/power
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../src/uart
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../src/log
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwrb/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwprintf/include
 )
 
 # Add project symbols (macros)

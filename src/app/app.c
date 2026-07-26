@@ -1,10 +1,13 @@
 #include "app.h"
-#include "bsp.h"
+#include "log.h"
 #include "low_power.h"
+#include "uart_nonblocking.h"
 
 void app_init(void)
 {
-    bsp_debug_print("boot\r\n");
+    uart_nonblocking_init();
+    log_init();
+    log_printf("boot\r\n");
 }
 
 void app_run(void)

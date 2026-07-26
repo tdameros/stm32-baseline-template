@@ -1,0 +1,12 @@
+Vendored from https://github.com/MaJerle/lwrb
+Tag:    v3.2.0
+Commit: 77b2bdbecf60cd80e449f5c61bde72ec195efac4
+License: MIT (see LICENSE)
+
+Only the base API (src/lwrb.c, include/lwrb/lwrb.h) is vendored.
+lwrb_ex.c (windowed/extended API) is intentionally omitted: not needed
+by src/uart/uart_nb.c, and every unused .c file is unused flash on a
+constrained target.
+
+To update: re-download lwrb.c and lwrb.h from a newer tag, replace the
+two files in place, bump the tag/commit above.
