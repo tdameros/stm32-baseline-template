@@ -1,0 +1,12 @@
+Vendored from https://github.com/dimmykar/microrl-remaster
+Tag:    v2.4.2
+Commit: 101d86a0d4a1be95dd5010b1c8421a35b5a2ca71
+License: Apache-2.0 (see LICENSE)
+
+Pinned as the exact submodule commit that lib/microsh (this branch, see
+lib/microsh/VERSION) was developed against. microsh links directly against
+microrl's public API (microsh_t.mrl is a microrl_t), so the two must stay
+version-matched.
+
+To update: bump together with lib/microsh, re-check both CHANGELOGs for
+breaking API changes.

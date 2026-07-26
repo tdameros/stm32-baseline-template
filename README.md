@@ -10,9 +10,11 @@ flash/RAM footprint. Bare-metal, CMake + arm-none-eabi-gcc.
   from CubeMX stays safe.
 - `boards/<name>/bsp_<name>.c/.h` — hand-written adapter implementing
   `inc/bsp.h` for that board.
-- `src/` — portable application code (`app`, `power`, `uart`, `log`). No
-  vendor HAL dependency, only `bsp.h`.
-- `lib/` — vendored third-party libraries (lwrb, lwprintf), pinned versions.
+- `src/` — portable application code (`app`, `power`, `uart`, `log`, `shell`).
+  No vendor HAL dependency, only `bsp.h`.
+- `lib/` — vendored third-party libraries (lwrb, lwprintf, microrl, microsh,
+  sha256), pinned versions.
+- `tools/mkpasswd.c` — host-side tool to generate shell login credentials.
 
 ## Build
 
@@ -40,3 +42,11 @@ make clean
   driver (`src/uart`) and lwprintf. See the headers for details.
 - Low power: `bsp_enter_low_power()` currently does Sleep mode only
   (`__WFI()`). Deeper modes (Stop/Standby) need a per-project wake source.
+- Shell: `src/shell` is an interactive console (login + `passwd`) over the
+  same UART as the log. Ships with demo accounts (debug/admin, password
+  "demo") — replace them with `tools/mkpasswd.c` before real use, and swap
+  `lib/sha256` (example-grade, unaudited) for a vetted hash implementation.
+  Set `MICROSH_CFG_CONSOLE_SESSIONS` to `0` in `inc/microsh_user_config.h`
+  for a plain debug shell with no login (drops the demo credentials and
+  sha256 from the build too). Add commands in `src/shell/shell_commands.c`
+  (comes with `help`, `version`, `echo` as examples).

@@ -50,8 +50,13 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/power/low_power.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/uart/uart_nonblocking.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/log/log.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../src/shell/shell.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../src/shell/shell_commands.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwrb/src/lwrb.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwprintf/src/lwprintf.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/microrl/src/microrl.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/microsh/src/microsh.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/sha256/src/sha256.c
 )
 
 # Add include paths
@@ -62,8 +67,14 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/power
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/uart
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/log
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../src/shell
     ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwrb/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwprintf/include
+    # microrl/microsh use unqualified #include "microrl.h"/"microsh.h" internally
+    # (unlike lwrb/lwprintf), so their include path must point at the leaf folder
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/microrl/include/microrl
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/microsh/include/microsh
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/sha256/include
 )
 
 # Add project symbols (macros)

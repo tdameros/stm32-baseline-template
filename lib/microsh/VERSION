@@ -1,0 +1,15 @@
+Vendored from https://github.com/tdameros/microsh (fork of dimmykar/microsh)
+Branch: feat/hash-password
+Commit: 5c7121b5fb924edc2d49016517603f7a210aec17
+License: Apache-2.0 (see LICENSE)
+
+Unlike the other vendored libs here, this is pinned to a feature branch
+commit, not a release tag: at the time of vendoring, hashed-password
+console sessions (MICROSH_CFG_HASHED_PASSWORDS) had not been tagged yet.
+See its CHANGELOG.md (not vendored) on that branch for what it adds over
+the last tagged release (v1.3.1).
+
+Requires lib/microrl at the exact commit noted in lib/microrl/VERSION.
+
+To update: once this feature merges to master and gets a tag upstream,
+re-vendor from that tag instead of a branch commit.

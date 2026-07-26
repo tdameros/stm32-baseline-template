@@ -1,0 +1,13 @@
+Vendored from https://github.com/tdameros/microsh (fork of dimmykar/microsh),
+branch feat/hash-password, commit 5c7121b5fb924edc2d49016517603f7a210aec17,
+path examples/sha256.c + examples/sha256.h.
+
+That file is itself a C99 adaptation of Brad Conte's public-domain SHA-256
+implementation (https://github.com/B-Con/crypto-algorithms). Explicitly
+unaudited and not constant-time (see sha256.h) -- kept here only so this
+template builds and runs out of the box. Replace with a vetted
+implementation (mbedTLS, tinycrypt, a hardware crypto peripheral) before
+using this template for anything beyond a demo/prototype.
+
+tools/mkpasswd.c links against this to generate salt/hash pairs for
+microsh_credentials_t entries.
