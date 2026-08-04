@@ -7,11 +7,14 @@ flash/RAM footprint. Bare-metal, CMake + arm-none-eabi-gcc.
 
 - `boards/<name>/` — one board = one untouched STM32CubeMX export. Never
   edit these files outside `USER CODE BEGIN/END` markers, so regenerating
-  from CubeMX stays safe.
-- `boards/<name>/bsp_<name>.c/.h` — hand-written adapter implementing
+  from CubeMX stays safe. `boards/linux_host` is the one exception: no MCU,
+  no CubeMX, just a bsp implementation over POSIX for dev/test without
+  hardware (`make BOARD=linux_host build`).
+- `boards/<name>/bsp_<name>.c` (+ `.h` only if that board needs to expose
+  something beyond the generic contract) — hand-written adapter implementing
   `inc/bsp.h` for that board.
-- `src/` — portable application code (`app`, `power`, `uart`, `log`, `shell`).
-  No vendor HAL dependency, only `bsp.h`.
+- `src/` — portable application code (`app`, `power`, `uart`, `log`, `shell`,
+  `button`, `drivers`, `network`). No vendor HAL dependency, only `bsp.h`.
 - `lib/` — vendored third-party libraries (lwrb, lwprintf, microrl, microsh,
   sha256), pinned versions.
 - `tools/mkpasswd.c` — host-side tool to generate shell login credentials.
@@ -50,3 +53,17 @@ make clean
   for a plain debug shell with no login (drops the demo credentials and
   sha256 from the build too). Add commands in `src/shell/shell_commands.c`
   (comes with `help`, `version`, `echo` as examples).
+- Peripherals: `inc/bsp.h` also covers a status LED, a user button (EXTI,
+  debounced in `src/button`) and an I2C bus (register/memory-addressed
+  reads and writes, the pattern most sensors and EEPROMs use). For
+  nucleo_f401re this needs enabling in CubeMX first: label PA5 "LD2", set
+  PC13 as GPIO_EXTI13 with a pull-up and falling-edge trigger labeled "B1"
+  (enable NVIC.EXTI15_10_IRQn), and enable the I2C1 peripheral. `src/drivers`
+  has a working generic EEPROM driver and a temperature sensor skeleton
+  (register maps are chip-specific, so that one needs its datasheet filled in).
+- Ethernet/TCP: `inc/bsp.h` has a frame-level contract
+  (`bsp_ethernet_init/link_is_up/get_mac_address/transmit_frame`), and
+  `src/network` is the (unwired) skeleton that will bridge it to lwIP once a
+  board with an Ethernet MAC exists and lwIP is vendored into `lib/lwip`
+  (same pinning discipline as the other libs). `src/network/tcp_server.c` is
+  where the actual server logic goes, against lwIP's raw/callback API.
