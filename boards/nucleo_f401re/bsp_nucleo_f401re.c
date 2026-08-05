@@ -18,11 +18,12 @@
  *   generates LD2_Pin/LD2_GPIO_Port in main.h.
  * - PC13: GPIO_EXTI13, User Label "B1", pull-up, trigger on falling edge.
  *   Enable NVIC.EXTI15_10_IRQn so HAL_GPIO_EXTI_Callback() below actually fires.
- * - I2C1 (PB8/PB9 on this board): enable the peripheral (default 100 kHz is
+ * - I2C1 (PB6/PB7 on this board): enable the peripheral (default 100 kHz is
  *   fine to start). Generates the hi2c1 handle used below.
  */
 #include "bsp.h"
 #include "button.h"
+#include "main.h"
 #include "stm32f4xx_hal.h"
 #include "uart_nonblocking.h"
 
