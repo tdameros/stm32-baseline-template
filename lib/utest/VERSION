@@ -1,0 +1,10 @@
+Vendored from https://github.com/sheredom/utest.h
+Tag:    pre-ai
+Commit: 07447179856c4662d443c6690e3b408b20042e99
+License: Unlicense (see LICENSE)
+
+Single header, no dependencies beyond libc. Used for native/host unit
+tests only (see tests/); never linked into firmware.
+
+To update: re-download utest.h from a newer tag, replace it in place,
+bump the tag/commit above.

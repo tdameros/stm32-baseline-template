@@ -66,8 +66,7 @@ void shell_commands_register_public(microsh_t *msh)
 
 void shell_commands_register_protected(microsh_t *msh)
 {
-    shell_commands_register_array(msh, protected_commands,
-                                   sizeof(protected_commands) / sizeof(protected_commands[0]));
+    shell_commands_register_array(msh, protected_commands, sizeof(protected_commands) / sizeof(protected_commands[0]));
 }
 
 static int shell_cmd_help(microsh_t *msh, int argc, const char *const *argv)

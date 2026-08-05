@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  format:
+    name: clang-format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check formatting
+        uses: DoozyX/clang-format-lint-action@v0.20
+        with:
+          # First-party code only: boards/<name>/{Inc,Src,Drivers,cmake} are
+          # untouched STM32CubeMX/HAL output, and lib/* other than lib/log is
+          # vendored third-party code (see README) -- neither is ours to format.
+          source: 'boards inc lib/log src tests tools'
+          exclude: 'boards/nucleo_f401re/Inc boards/nucleo_f401re/Src boards/nucleo_f401re/Drivers boards/nucleo_f401re/cmake'
+          extensions: 'c,h'
+          clangFormatVersion: '17'
+
+  build-nucleo_f401re:
+    name: Build nucleo_f401re (${{ matrix.config }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        config: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install arm-none-eabi-gcc
+        uses: carlosperate/arm-none-eabi-gcc-action@v1
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Build
+        run: make CONFIG=${{ matrix.config }} build
+      - name: Flash/RAM size
+        run: make CONFIG=${{ matrix.config }} size
+
+  build-linux_host:
+    name: Build linux_host
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Build
+        run: make BOARD=linux_host build
+
+  tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S tests -B tests/build -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build tests/build
+      - name: Run
+        run: ./tests/build/tests

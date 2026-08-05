@@ -44,21 +44,23 @@
 #include <time.h>
 #include "sha256/sha256.h"
 
-#define MKPASSWD_SALT_LEN                     16
+#define MKPASSWD_SALT_LEN 16
 
-static void print_hex_array(const uint8_t* data, size_t len) {
+static void print_hex_array(const uint8_t *data, size_t len)
+{
     for (size_t i = 0; i < len; ++i) {
         printf("0x%02X%s", data[i], i + 1 < len ? ", " : "");
     }
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv)
+{
     if (argc != 2) {
         fprintf(stderr, "Usage: %s <password>\n", argv[0]);
         return 1;
     }
 
-    const char* password = argv[1];
+    const char *password = argv[1];
     uint8_t salt[MKPASSWD_SALT_LEN];
     uint8_t hash[SHA256_HASH_SIZE];
     sha256_ctx_t ctx;
@@ -70,7 +72,7 @@ int main(int argc, char** argv) {
 
     sha256_init(&ctx);
     sha256_update(&ctx, salt, sizeof(salt));
-    sha256_update(&ctx, (const uint8_t*)password, strlen(password));
+    sha256_update(&ctx, (const uint8_t *)password, strlen(password));
     sha256_final(&ctx, hash);
 
     printf("Paste into a microsh_credentials_t entry:\n");
@@ -82,7 +84,7 @@ int main(int argc, char** argv) {
     printf(" }\n");
 
     /* Best-effort: scrub the password from this process' memory before exiting */
-    memset((void*)password, 0, strlen(password));
+    memset((void *)password, 0, strlen(password));
 
     return 0;
 }

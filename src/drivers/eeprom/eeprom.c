@@ -19,8 +19,7 @@ bool eeprom_write(const eeprom_device_t *device, uint16_t memory_address, const 
         uint16_t chunk_len = (uint16_t)((remaining_in_page < remaining_total) ? remaining_in_page : remaining_total);
 
         if (bsp_i2c_memory_write(device->device_address, address, device->memory_address_size, &data[written],
-                                  chunk_len)
-            != BSP_I2C_OK) {
+                                 chunk_len) != BSP_I2C_OK) {
             return false;
         }
         written += chunk_len;
@@ -31,6 +30,5 @@ bool eeprom_write(const eeprom_device_t *device, uint16_t memory_address, const 
 bool eeprom_read(const eeprom_device_t *device, uint16_t memory_address, uint8_t *data, size_t len)
 {
     return bsp_i2c_memory_read(device->device_address, memory_address, device->memory_address_size, data,
-                                (uint16_t)len)
-           == BSP_I2C_OK;
+                               (uint16_t)len) == BSP_I2C_OK;
 }

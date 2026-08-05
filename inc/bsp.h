@@ -115,11 +115,10 @@ bsp_i2c_status_t bsp_i2c_read(uint8_t device_address, uint8_t *data, uint16_t le
  * @param device_address 8-bit address, see bsp_i2c_write().
  */
 bsp_i2c_status_t bsp_i2c_memory_write(uint8_t device_address, uint16_t memory_address,
-                                       bsp_i2c_memory_address_size_t memory_address_size, const uint8_t *data,
-                                       uint16_t len);
-bsp_i2c_status_t bsp_i2c_memory_read(uint8_t device_address, uint16_t memory_address,
-                                      bsp_i2c_memory_address_size_t memory_address_size, uint8_t *data,
+                                      bsp_i2c_memory_address_size_t memory_address_size, const uint8_t *data,
                                       uint16_t len);
+bsp_i2c_status_t bsp_i2c_memory_read(uint8_t device_address, uint16_t memory_address,
+                                     bsp_i2c_memory_address_size_t memory_address_size, uint8_t *data, uint16_t len);
 
 /**
  * @brief Bring up the Ethernet MAC + PHY. Called once, before any other
