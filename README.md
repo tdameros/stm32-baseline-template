@@ -7,13 +7,17 @@ flash/RAM footprint. Bare-metal, CMake + arm-none-eabi-gcc.
 
 - `boards/<name>/` — one board = one untouched STM32CubeMX export. Never
   edit these files outside `USER CODE BEGIN/END` markers, so regenerating
-  from CubeMX stays safe.
-- `boards/<name>/bsp_<name>.c/.h` — hand-written adapter implementing
+  from CubeMX stays safe. `boards/linux_host` is the one exception: no MCU,
+  no CubeMX, just a bsp implementation over POSIX for dev/test without
+  hardware (`make BOARD=linux_host build`).
+- `boards/<name>/bsp_<name>.c` (+ `.h` only if that board needs to expose
+  something beyond the generic contract) — hand-written adapter implementing
   `inc/bsp.h` for that board.
-- `src/` — portable application code (`app`, `power`, `uart`, `log`, `shell`).
-  No vendor HAL dependency, only `bsp.h`.
+- `src/` — portable application code (`app`, `power`, `uart`, `log`, `shell`,
+  `button`, `drivers`, `network`). No vendor HAL dependency, only `bsp.h`.
 - `lib/` — vendored third-party libraries (lwrb, lwprintf, microrl, microsh,
-  sha256), pinned versions.
+  sha256), pinned versions. `lib/log` is the one exception: first-party, no
+  transport dependency, meant to be copied as-is into other projects.
 - `tools/mkpasswd.c` — host-side tool to generate shell login credentials.
 
 ## Build
@@ -38,8 +42,17 @@ make clean
 
 ## Notes
 
-- Logging: `log_printf()` is non-blocking, backed by a ring-buffer UART
-  driver (`src/uart`) and lwprintf. See the headers for details.
+- Logging: `log_printf()` (`src/log`) is non-blocking, backed by a
+  ring-buffer UART driver (`src/uart`) and lwprintf -- this part is
+  project-specific, since it depends on the actual transport.
+  `LOG_ERROR/WARN/INFO/DEBUG(...)` come from `lib/log/include/log_levels.h`
+  instead: a level gated at compile time by `LOG_LEVEL` (set per
+  board/config in `boards/<name>/CMakeLists.txt`) calling a sink named
+  `log_printf` by default (override via `LOG_SINK`). Below the configured
+  level, a call compiles to nothing, including its format string, so
+  disabled levels cost zero flash. Defaults to `LOG_LEVEL_INFO` if unset.
+  `lib/log` has no dependency on `src/log` or any transport, so it's meant
+  to be copied as-is into other projects; only the sink is project-specific.
 - Low power: `bsp_enter_low_power()` currently does Sleep mode only
   (`__WFI()`). Deeper modes (Stop/Standby) need a per-project wake source.
 - Shell: `src/shell` is an interactive console (login + `passwd`) over the
@@ -50,3 +63,17 @@ make clean
   for a plain debug shell with no login (drops the demo credentials and
   sha256 from the build too). Add commands in `src/shell/shell_commands.c`
   (comes with `help`, `version`, `echo` as examples).
+- Peripherals: `inc/bsp.h` also covers a status LED, a user button (EXTI,
+  debounced in `src/button`) and an I2C bus (register/memory-addressed
+  reads and writes, the pattern most sensors and EEPROMs use). For
+  nucleo_f401re this needs enabling in CubeMX first: label PA5 "LD2", set
+  PC13 as GPIO_EXTI13 with a pull-up and falling-edge trigger labeled "B1"
+  (enable NVIC.EXTI15_10_IRQn), and enable the I2C1 peripheral. `src/drivers`
+  has a working generic EEPROM driver and a temperature sensor skeleton
+  (register maps are chip-specific, so that one needs its datasheet filled in).
+- Ethernet/TCP: `inc/bsp.h` has a frame-level contract
+  (`bsp_ethernet_init/link_is_up/get_mac_address/transmit_frame`), and
+  `src/network` is the (unwired) skeleton that will bridge it to lwIP once a
+  board with an Ethernet MAC exists and lwIP is vendored into `lib/lwip`
+  (same pinning discipline as the other libs). `src/network/tcp_server.c` is
+  where the actual server logic goes, against lwIP's raw/callback API.
