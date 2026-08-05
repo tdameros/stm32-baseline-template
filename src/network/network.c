@@ -19,8 +19,8 @@ void network_init(void)
 
     bsp_ethernet_init();
     bsp_ethernet_get_mac_address(mac);
-    log_printf("network: MAC %02X:%02X:%02X:%02X:%02X:%02X, link %s\r\n", mac[0], mac[1], mac[2], mac[3], mac[4],
-               mac[5], bsp_ethernet_link_is_up() ? "up" : "down");
+    LOG_INFO("network: MAC %02X:%02X:%02X:%02X:%02X:%02X, link %s\r\n", mac[0], mac[1], mac[2], mac[3], mac[4],
+             mac[5], bsp_ethernet_link_is_up() ? "up" : "down");
     /* TODO: netif_add(...) once lwIP is vendored. */
 }
 

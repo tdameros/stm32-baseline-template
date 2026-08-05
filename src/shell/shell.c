@@ -72,14 +72,14 @@ static microshr_t shell_hash_password(const char *password, size_t password_len,
 static void shell_logged_in_callback(microsh_t *msh)
 {
     shell_commands_register_protected(msh);
-    log_printf("shell: logged in\r\n");
+    LOG_INFO("shell: logged in\r\n");
 }
 
 static void shell_passwd_changed_callback(microsh_t *msh, uint32_t login_type)
 {
     (void)msh;
-    log_printf("shell: TODO persist new salt/hash for login_type %u to non-volatile storage\r\n",
-               (unsigned)login_type);
+    LOG_WARN("shell: TODO persist new salt/hash for login_type %u to non-volatile storage\r\n",
+             (unsigned)login_type);
 }
 #endif /* MICROSH_CFG_CONSOLE_SESSIONS */
 

@@ -10,5 +10,5 @@ void tcp_server_init(uint16_t port)
      * connection (tcp_recv()) to handle incoming data and tcp_write() to
      * reply.
      */
-    log_printf("tcp_server: TODO -- listen on port %u once lwIP is vendored\r\n", (unsigned)port);
+    LOG_WARN("tcp_server: TODO -- listen on port %u once lwIP is vendored\r\n", (unsigned)port);
 }

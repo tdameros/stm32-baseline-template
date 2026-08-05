@@ -53,8 +53,8 @@ static void shell_commands_register_array(microsh_t *msh, const shell_command_en
         microshr_t result =
             microsh_cmd_register(msh, entries[i].arg_num, entries[i].name, entries[i].fn, entries[i].desc);
         if (result != microshOK) {
-            log_printf("shell: failed to register command '%s' (err %d) -- raise MICROSH_CFG_NUM_OF_CMDS?\r\n",
-                       entries[i].name, (int)result);
+            LOG_ERROR("shell: failed to register command '%s' (err %d) -- raise MICROSH_CFG_NUM_OF_CMDS?\r\n",
+                      entries[i].name, (int)result);
         }
     }
 }
@@ -114,7 +114,7 @@ static int shell_cmd_logout(microsh_t *msh, int argc, const char *const *argv)
     microsh_session_logout(msh);
     microsh_cmd_unregister_all(msh);
     shell_commands_register_public(msh);
-    log_printf("shell: logged out\r\n");
+    LOG_INFO("shell: logged out\r\n");
     return microshEXEC_OK;
 }
 #endif /* MICROSH_CFG_CONSOLE_SESSIONS */

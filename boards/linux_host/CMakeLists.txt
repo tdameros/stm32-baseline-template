@@ -17,6 +17,12 @@ project(${CMAKE_PROJECT_NAME} C)
 
 find_package(Threads REQUIRED)
 
+# LOG_LEVEL gates LOG_ERROR/WARN/INFO/DEBUG at compile time (see src/log/log.h).
+add_compile_definitions(
+    $<$<CONFIG:Debug>:LOG_LEVEL=LOG_LEVEL_DEBUG>
+    $<$<CONFIG:Release>:LOG_LEVEL=LOG_LEVEL_WARN>
+)
+
 add_executable(${CMAKE_PROJECT_NAME}
     main.c
     bsp_linux_host.c
@@ -46,6 +52,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/button
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/drivers/eeprom
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/drivers/temperature_sensor
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/log/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwrb/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwprintf/include
     # microrl/microsh use unqualified #include "microrl.h"/"microsh.h" internally

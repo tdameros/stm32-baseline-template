@@ -12,7 +12,7 @@ void app_init(void)
 {
     uart_nonblocking_init();
     log_init();
-    log_printf("boot\r\n");
+    LOG_INFO("boot\r\n");
     shell_init();
     button_user_init();
 }
@@ -24,7 +24,7 @@ void app_run(void)
     if (button_user_was_pressed()) {
         led_status_on = !led_status_on;
         bsp_led_status_set(led_status_on);
-        log_printf("button: pressed, LED %s\r\n", led_status_on ? "on" : "off");
+        LOG_DEBUG("button: pressed, LED %s\r\n", led_status_on ? "on" : "off");
     }
 
     low_power_idle();

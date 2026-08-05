@@ -16,7 +16,8 @@ flash/RAM footprint. Bare-metal, CMake + arm-none-eabi-gcc.
 - `src/` — portable application code (`app`, `power`, `uart`, `log`, `shell`,
   `button`, `drivers`, `network`). No vendor HAL dependency, only `bsp.h`.
 - `lib/` — vendored third-party libraries (lwrb, lwprintf, microrl, microsh,
-  sha256), pinned versions.
+  sha256), pinned versions. `lib/log` is the one exception: first-party, no
+  transport dependency, meant to be copied as-is into other projects.
 - `tools/mkpasswd.c` — host-side tool to generate shell login credentials.
 
 ## Build
@@ -41,8 +42,17 @@ make clean
 
 ## Notes
 
-- Logging: `log_printf()` is non-blocking, backed by a ring-buffer UART
-  driver (`src/uart`) and lwprintf. See the headers for details.
+- Logging: `log_printf()` (`src/log`) is non-blocking, backed by a
+  ring-buffer UART driver (`src/uart`) and lwprintf -- this part is
+  project-specific, since it depends on the actual transport.
+  `LOG_ERROR/WARN/INFO/DEBUG(...)` come from `lib/log/include/log_levels.h`
+  instead: a level gated at compile time by `LOG_LEVEL` (set per
+  board/config in `boards/<name>/CMakeLists.txt`) calling a sink named
+  `log_printf` by default (override via `LOG_SINK`). Below the configured
+  level, a call compiles to nothing, including its format string, so
+  disabled levels cost zero flash. Defaults to `LOG_LEVEL_INFO` if unset.
+  `lib/log` has no dependency on `src/log` or any transport, so it's meant
+  to be copied as-is into other projects; only the sink is project-specific.
 - Low power: `bsp_enter_low_power()` currently does Sleep mode only
   (`__WFI()`). Deeper modes (Stop/Standby) need a per-project wake source.
 - Shell: `src/shell` is an interactive console (login + `passwd`) over the

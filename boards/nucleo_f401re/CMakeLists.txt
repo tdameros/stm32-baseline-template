@@ -74,6 +74,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/button
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/drivers/eeprom
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/drivers/temperature_sensor
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/log/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwrb/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../lib/lwprintf/include
     # microrl/microsh use unqualified #include "microrl.h"/"microsh.h" internally
@@ -86,6 +87,9 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined symbols
+    # LOG_LEVEL gates LOG_ERROR/WARN/INFO/DEBUG at compile time (see src/log/log.h).
+    $<$<CONFIG:Debug>:LOG_LEVEL=LOG_LEVEL_DEBUG>
+    $<$<CONFIG:Release>:LOG_LEVEL=LOG_LEVEL_WARN>
 )
 
 # Remove wrong libob.a library dependency when using cpp files
