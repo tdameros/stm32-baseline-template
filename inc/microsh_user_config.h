@@ -14,8 +14,12 @@
 /* Off by default upstream; this template's shell (src/shell) uses it. */
 #define MICROSH_CFG_CONSOLE_SESSIONS 1
 
-/* Matches the number of demo accounts in src/shell/shell.c; raise if you
- * add more. */
-#define MICROSH_CFG_MAX_CREDENTIALS 2
+/* Matches the number of accounts in src/shell/shell.c's credentials[]; keep
+ * in sync -- lib/microsh loops over this full array size (not the count
+ * actually populated), so a stale, too-large value leaves unused slots
+ * zero-initialized (NULL username) and crashes on the first username
+ * comparison that reaches one (e.g. typing 'login' as a password, then
+ * 'login <anything>': the segfault is strcmp() against that NULL). */
+#define MICROSH_CFG_MAX_CREDENTIALS 1
 
 #endif /* MICROSH_HDR_USER_CONFIG_H */

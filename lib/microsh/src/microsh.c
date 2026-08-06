@@ -49,6 +49,7 @@
 
 #if MICROSH_CFG_CONSOLE_SESSIONS
 static int     prv_execute_login(microrl_t* mrl, int argc, const char* const *argv);
+static int     prv_check_password(microrl_t* mrl, const char* password, size_t password_len);
 static void    prv_clean_array(void *arr, size_t n);
 #if MICROSH_CFG_HASHED_PASSWORDS
 static uint8_t prv_const_time_cmp(const uint8_t* a, const uint8_t* b, size_t n);
@@ -293,6 +294,69 @@ microshr_t microsh_session_logout(microsh_t* msh) {
 }
 
 /**
+ * \brief           Check a password attempt against the account picked by 'login', applying
+ *                      the lockout counter and login transition
+ * \note            Factored out of \ref prv_execute_login so an empty line (Enter with nothing
+ *                      typed) can be checked as a wrong attempt too, via password_len 0, not just
+ *                      tokenized command-line arguments
+ * \param[in]       mrl: \ref microrl_t working instance
+ * \param[in]       password: Password characters to check
+ * \param[in]       password_len: Length of password in units of bytes
+ * \return          \ref microshEXEC_OK on success, member of \ref microsh_execr_t enumeration otherwise
+ */
+static int prv_check_password(microrl_t* mrl, const char* password, size_t password_len) {
+    microsh_t* msh = (microsh_t*)mrl;
+    size_t j;
+
+    for (j = 0; j < MICROSH_ARRAYSIZE(msh->session.credentials); ++j) {
+        if (msh->session.status.login_type == msh->session.credentials[j].login_type) {
+            break;
+        }
+    }
+
+#if MICROSH_CFG_HASHED_PASSWORDS
+    uint8_t computed_hash[MICROSH_CFG_HASH_LEN];
+    microshr_t hash_res = msh->session.hash_fn(password, password_len, msh->session.credentials[j].salt,
+                                                    MICROSH_CFG_SALT_LEN, computed_hash);
+    uint8_t match = hash_res == microshOK
+        && prv_const_time_cmp(computed_hash, msh->session.credentials[j].hash, MICROSH_CFG_HASH_LEN);
+    prv_clean_array(computed_hash, sizeof(computed_hash));
+#else
+    uint8_t match = password_len == strlen(msh->session.credentials[j].password)
+        && strcmp(password, msh->session.credentials[j].password) == 0;
+#endif /* MICROSH_CFG_HASHED_PASSWORDS */
+
+    if (match) {
+        msh->session.status.flags.passw_wait = 0;
+        msh->session.status.flags.logged_in = 1;
+        prv_clean_array((void*)password, password_len);
+        microrl_set_echo(&msh->mrl, MICRORL_ECHO_ON);
+        microrl_set_execute_callback(mrl, prv_execute);
+        mrl->out_fn(mrl, "Logged In!"MICRORL_CFG_END_LINE);
+
+        /* Call post log in callback if exist */
+        if (msh->session.logged_in_fn != NULL) {
+            msh->session.logged_in_fn(msh);
+        }
+
+        return microshEXEC_OK;
+    }
+
+    mrl->out_fn(mrl, "Wrong password! ");
+    if (--msh->session.status.attempt == 0) {
+        mrl->out_fn(mrl, "Try to Log in again"MICRORL_CFG_END_LINE);
+        msh->session.status.login_type = 0;
+        msh->session.status.flags.passw_wait = 0;
+        msh->session.status.attempt = MICROSH_CFG_MAX_AUTH_ATTEMPTS;
+        microrl_set_echo(&msh->mrl, MICRORL_ECHO_ON);
+    } else {
+        mrl->out_fn(mrl, "Try again"MICRORL_CFG_END_LINE);
+    }
+    prv_clean_array((void*)password, password_len);
+    return microshEXEC_ERROR;
+}
+
+/**
  * \brief           Session authentication process execute callback
  * \param[in]       mrl: \ref microrl_t working instance
  * \param[in]       argc: argument count
@@ -305,13 +369,29 @@ static int prv_execute_login(microrl_t* mrl, int argc, const char* const *argv) 
 
     /* Check for empty command buffer */
     if (argc == 0) {
+        /* Enter with nothing typed while a password is expected still has to
+         * count as a (wrong) attempt -- otherwise it's a free, unlimited way
+         * to sit at the prompt without ever tripping the lockout counter. */
+        if (msh->session.status.flags.passw_wait) {
+            return prv_check_password(mrl, "", 0);
+        }
         return microshEXEC_NO_CMD;
     }
 
     uint8_t i = 0;
 
     while (i < argc) {
-        if (strcmp(argv[i], "login") == 0) {
+        /* Checked before the 'login' keyword below (was after it upstream):
+         * while a password is expected, every line typed must be checked as
+         * a password attempt, with no exception for a line that happens to
+         * read "login" or "login <name>" -- otherwise that text escapes the
+         * password check entirely (misleading "wrong username" instead of
+         * "wrong password", no attempt-counter decrement, username-guessing
+         * oracle) instead of just failing the password compare like any
+         * other wrong guess. */
+        if (msh->session.status.flags.passw_wait) {
+            return prv_check_password(mrl, argv[i], strlen(argv[i]));
+        } else if (strcmp(argv[i], "login") == 0) {
             if (!(++i < argc)) {
                 mrl->out_fn(mrl, "Enter your username after 'login' command"MICRORL_CFG_END_LINE);
                 return microshEXEC_ERROR;
@@ -331,54 +411,6 @@ static int prv_execute_login(microrl_t* mrl, int argc, const char* const *argv) 
 
             prv_clean_array((void*)argv[i], strlen(argv[i]));
             mrl->out_fn(mrl, "Wrong username! Try again"MICRORL_CFG_END_LINE);
-            return microshEXEC_ERROR;
-        } else if (msh->session.status.flags.passw_wait) {
-            size_t j;
-            for (j = 0; j < MICROSH_ARRAYSIZE(msh->session.credentials); ++j) {
-               if (msh->session.status.login_type == msh->session.credentials[j].login_type) {
-                   break;
-               }
-            }
-
-#if MICROSH_CFG_HASHED_PASSWORDS
-            uint8_t computed_hash[MICROSH_CFG_HASH_LEN];
-            microshr_t hash_res = msh->session.hash_fn(argv[i], strlen(argv[i]),
-                                                            msh->session.credentials[j].salt,
-                                                            MICROSH_CFG_SALT_LEN, computed_hash);
-            uint8_t match = hash_res == microshOK
-                && prv_const_time_cmp(computed_hash, msh->session.credentials[j].hash, MICROSH_CFG_HASH_LEN);
-            prv_clean_array(computed_hash, sizeof(computed_hash));
-#else
-            uint8_t match = strcmp(argv[i], msh->session.credentials[j].password) == 0;
-#endif /* MICROSH_CFG_HASHED_PASSWORDS */
-
-            if (match) {
-                msh->session.status.flags.passw_wait = 0;
-                msh->session.status.flags.logged_in = 1;
-                prv_clean_array((void*)argv[i], strlen(argv[i]));
-                microrl_set_echo(&msh->mrl, MICRORL_ECHO_ON);
-                microrl_set_execute_callback(mrl, prv_execute);
-                mrl->out_fn(mrl, "Logged In!"MICRORL_CFG_END_LINE);
-
-                /* Call post log in callback if exist */
-                if (msh->session.logged_in_fn != NULL) {
-                    msh->session.logged_in_fn(msh);
-                }
-
-                return microshEXEC_OK;
-            }
-
-            mrl->out_fn(mrl, "Wrong password! ");
-            if (--msh->session.status.attempt == 0) {
-                mrl->out_fn(mrl, "Try to Log in again"MICRORL_CFG_END_LINE);
-                msh->session.status.login_type = 0;
-                msh->session.status.flags.passw_wait = 0;
-                msh->session.status.attempt = MICROSH_CFG_MAX_AUTH_ATTEMPTS;
-                microrl_set_echo(&msh->mrl, MICRORL_ECHO_ON);
-            } else {
-                mrl->out_fn(mrl, "Try again"MICRORL_CFG_END_LINE);
-            }
-            prv_clean_array((void*)argv[i], strlen(argv[i]));
             return microshEXEC_ERROR;
         } else {
             /* Try to execute registered logged out commands */

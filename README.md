@@ -67,10 +67,11 @@ cmake --build tests/build
   to be copied as-is into other projects; only the sink is project-specific.
 - Low power: `bsp_enter_low_power()` currently does Sleep mode only
   (`__WFI()`). Deeper modes (Stop/Standby) need a per-project wake source.
-- Shell: `src/shell` is an interactive console (login + `passwd`) over the
-  same UART as the log. Ships with demo accounts (debug/admin, password
-  "demo") — replace them with `tools/mkpasswd.c` before real use, and swap
-  `lib/sha256` (example-grade, unaudited) for a vetted hash implementation.
+- Shell: `src/shell` is an interactive console (password + `passwd`) over the
+  same UART as the log. Single account, password-only prompt (no username to
+  type) — ships with demo password "demo", replace it with `tools/mkpasswd.c`
+  before real use, and swap `lib/sha256` (example-grade, unaudited) for a
+  vetted hash implementation.
   Set `MICROSH_CFG_CONSOLE_SESSIONS` to `0` in `inc/microsh_user_config.h`
   for a plain debug shell with no login (drops the demo credentials and
   sha256 from the build too). Add commands in `src/shell/shell_commands.c`

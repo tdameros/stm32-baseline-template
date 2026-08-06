@@ -664,7 +664,11 @@ static microrlr_t prv_handle_newline(microrl_t* mrl) {
     prv_terminal_newline(mrl);
 
     if (mrl->cmdlen == 0) {
-        goto exit;
+        /* Skip history/echo-once handling below, same as before, but still
+         * reach exec_fn (with tkn_cnt 0) instead of returning early: an
+         * empty line has to count as a real attempt at microsh's password
+         * prompt, not a free pass around its lockout counter. */
+        goto split;
     }
 
 #if MICRORL_CFG_USE_HISTORY
@@ -684,6 +688,7 @@ static microrlr_t prv_handle_newline(microrl_t* mrl) {
     }
 #endif /* MICRORL_CFG_USE_ECHO_OFF */
 
+split:
     status = prv_cmdline_buf_split(mrl, tkn_str_arr, &tkn_cnt, mrl->cmdlen);
     if (status == microrlOK) {
 #if MICRORL_CFG_USE_COMMAND_HOOKS
@@ -702,7 +707,6 @@ static microrlr_t prv_handle_newline(microrl_t* mrl) {
         prv_terminal_newline(mrl);
     }
 
-exit:
     prv_terminal_print_prompt(mrl);
     prv_cmdline_buf_reset(mrl);
 

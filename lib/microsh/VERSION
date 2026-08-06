@@ -11,5 +11,13 @@ the last tagged release (v1.3.1).
 
 Requires lib/microrl at the exact commit noted in lib/microrl/VERSION.
 
+Local patch on top of the pinned commit (src/microsh.c, prv_execute_login):
+reordered the 'login' keyword check to run after the passw_wait check
+instead of before it. Upstream, a line typed while a password is expected
+was checked against "login" first, so typing "login" or "login <anything>"
+as a password attempt escaped the password check (wrong-username message,
+no attempt-counter decrement) instead of just failing like any other wrong
+guess. Re-apply this swap if re-vendoring from a newer commit/tag.
+
 To update: once this feature merges to master and gets a tag upstream,
 re-vendor from that tag instead of a branch commit.
