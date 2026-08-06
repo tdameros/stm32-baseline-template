@@ -6,7 +6,7 @@
  * one, see bsp_i2c_write()) and register map once a chip is chosen.
  */
 #define TEMPERATURE_SENSOR_DEVICE_ADDRESS 0x00U
-#define TEMPERATURE_SENSOR_REGISTER_TEMP  0x00U
+#define TEMPERATURE_SENSOR_REGISTER_TEMP 0x00U
 
 bool temperature_sensor_read_centidegrees(int16_t *out_centidegrees_celsius)
 {

@@ -57,8 +57,8 @@ static int shell_output(microrl_t *mrl, const char *str)
 }
 
 #if MICROSH_CFG_CONSOLE_SESSIONS
-static microshr_t shell_hash_password(const char *password, size_t password_len, const uint8_t *salt,
-                                       size_t salt_len, uint8_t *out_hash)
+static microshr_t shell_hash_password(const char *password, size_t password_len, const uint8_t *salt, size_t salt_len,
+                                      uint8_t *out_hash)
 {
     sha256_ctx_t ctx;
 
@@ -78,8 +78,7 @@ static void shell_logged_in_callback(microsh_t *msh)
 static void shell_passwd_changed_callback(microsh_t *msh, uint32_t login_type)
 {
     (void)msh;
-    LOG_WARN("shell: TODO persist new salt/hash for login_type %u to non-volatile storage\r\n",
-             (unsigned)login_type);
+    LOG_WARN("shell: TODO persist new salt/hash for login_type %u to non-volatile storage\r\n", (unsigned)login_type);
 }
 #endif /* MICROSH_CFG_CONSOLE_SESSIONS */
 
@@ -89,7 +88,7 @@ void shell_init(void)
     shell_commands_register_public(&shell);
 #if MICROSH_CFG_CONSOLE_SESSIONS
     microsh_session_init(&shell, credentials, MICROSH_ARRAYSIZE(credentials), shell_hash_password,
-                          shell_logged_in_callback);
+                         shell_logged_in_callback);
     microsh_session_set_passwd_changed_cb(&shell, shell_passwd_changed_callback);
 #else
     /* No login to gate protected_commands[] behind, so register them too. */

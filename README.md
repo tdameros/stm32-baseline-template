@@ -19,6 +19,10 @@ flash/RAM footprint. Bare-metal, CMake + arm-none-eabi-gcc.
   sha256), pinned versions. `lib/log` is the one exception: first-party, no
   transport dependency, meant to be copied as-is into other projects.
 - `tools/mkpasswd.c` — host-side tool to generate shell login credentials.
+- `tests/` — native unit tests (utest.h, `lib/utest`) for portable `src/`
+  modules. Built and run with the host compiler, not a board's toolchain;
+  modules that touch `bsp.h` get a minimal test-only stub instead of a real
+  board (see `tests/bsp_stub.c`).
 
 ## Build
 
@@ -28,6 +32,14 @@ make BOARD=nucleo_f401re CONFIG=Release build
 make size
 make flash
 make clean
+```
+
+## Tests
+
+```sh
+cmake -S tests -B tests/build
+cmake --build tests/build
+./tests/build/tests
 ```
 
 ## Adding a board
@@ -77,3 +89,6 @@ make clean
   board with an Ethernet MAC exists and lwIP is vendored into `lib/lwip`
   (same pinning discipline as the other libs). `src/network/tcp_server.c` is
   where the actual server logic goes, against lwIP's raw/callback API.
+- CI (`.github/workflows/ci.yml`): on every push/PR to `main` --
+  `clang-format` check (`.clang-format`, first-party files only), builds
+  `nucleo_f401re` (Debug+Release) and `linux_host`, and runs `tests/`.

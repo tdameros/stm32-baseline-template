@@ -21,7 +21,7 @@ extern "C" {
 
 /** @brief One EEPROM chip's identity and geometry, from its datasheet. */
 typedef struct {
-    uint8_t device_address; /**< 8-bit address, see bsp_i2c_write(). */
+    uint8_t device_address;   /**< 8-bit address, see bsp_i2c_write(). */
     uint16_t page_size_bytes; /**< Write page size, e.g. 32 for a 24LC256. */
     bsp_i2c_memory_address_size_t memory_address_size;
 } eeprom_device_t;

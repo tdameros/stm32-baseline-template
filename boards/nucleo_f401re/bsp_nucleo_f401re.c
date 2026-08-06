@@ -123,18 +123,18 @@ bsp_i2c_status_t bsp_i2c_read(uint8_t device_address, uint8_t *data, uint16_t le
 }
 
 bsp_i2c_status_t bsp_i2c_memory_write(uint8_t device_address, uint16_t memory_address,
-                                       bsp_i2c_memory_address_size_t memory_address_size, const uint8_t *data,
-                                       uint16_t len)
+                                      bsp_i2c_memory_address_size_t memory_address_size, const uint8_t *data,
+                                      uint16_t len)
 {
     return bsp_i2c_status_from_hal(HAL_I2C_Mem_Write(&hi2c1, device_address, memory_address,
-                                                      bsp_i2c_memory_address_size_to_hal(memory_address_size),
-                                                      (uint8_t *)data, len, BSP_I2C_TIMEOUT_MS));
+                                                     bsp_i2c_memory_address_size_to_hal(memory_address_size),
+                                                     (uint8_t *)data, len, BSP_I2C_TIMEOUT_MS));
 }
 
 bsp_i2c_status_t bsp_i2c_memory_read(uint8_t device_address, uint16_t memory_address,
                                      bsp_i2c_memory_address_size_t memory_address_size, uint8_t *data, uint16_t len)
 {
     return bsp_i2c_status_from_hal(HAL_I2C_Mem_Read(&hi2c1, device_address, memory_address,
-                                                     bsp_i2c_memory_address_size_to_hal(memory_address_size), data,
-                                                     len, BSP_I2C_TIMEOUT_MS));
+                                                    bsp_i2c_memory_address_size_to_hal(memory_address_size), data, len,
+                                                    BSP_I2C_TIMEOUT_MS));
 }

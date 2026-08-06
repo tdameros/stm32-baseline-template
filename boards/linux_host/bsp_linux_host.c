@@ -182,7 +182,7 @@ bsp_i2c_status_t bsp_i2c_memory_write(uint8_t device_address, uint16_t memory_ad
     memcpy(&buffer[address_len], data, len);
 
     return (write(fd, buffer, (size_t)(address_len + len)) == (ssize_t)(address_len + len)) ? BSP_I2C_OK
-                                                                                              : BSP_I2C_ERROR;
+                                                                                            : BSP_I2C_ERROR;
 }
 
 bsp_i2c_status_t bsp_i2c_memory_read(uint8_t device_address, uint16_t memory_address,

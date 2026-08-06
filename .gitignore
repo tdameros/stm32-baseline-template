@@ -1,5 +1,6 @@
 # Build output (per board, per config)
 boards/*/build/
+tests/build/
 
 # IDE / editor
 .vscode/
